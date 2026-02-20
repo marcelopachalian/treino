@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treino do Bro — Semana + Fotos + Pesos</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --card:#111826; --muted:#9aa4b2; --text:#e6edf3;
+      --line:#213044; --ok:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background:linear-gradient(180deg, #070a0f, #0b0f14 35%, #0b0f14);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(8px);
+      background:rgba(11,15,20,.88);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:14px}
+    .top{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;}
+    h1{font-size:18px; margin:0}
+    .sub{color:var(--muted); font-size:12px; margin-top:4px}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .pill{
+      border:1px solid var(--line); background:rgba(17,24,38,.6);
+      padding:8px 10px; border-radius:12px; display:flex; gap:8px; align-items:center;
+      font-size:12px; color:var(--muted);
+    }
+    input[type="date"], select{
+      background:transparent; color:var(--text);
+      border:1px solid var(--line); border-radius:10px;
+      padding:8px 10px; font-size:12px;
+    }
+    button{
+      background:rgba(17,24,38,.75); color:var(--text);
+      border:1px solid var(--line); border-radius:10px;
+      padding:8px 10px; font-size:12px; cursor:pointer;
+    }
+    button:hover{border-color:#2d4464}
+    main{padding:14px}
+    .grid{max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr; gap:12px}
+    .card{
+      background:rgba(17,24,38,.6);
+      border:1px solid var(--line);
+      border-radius:16px; overflow:hidden;
+    }
+    .cardhead{
+      padding:12px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-bottom:1px solid rgba(33,48,68,.6);
+    }
+    .title{display:flex; flex-direction:column; gap:2px}
+    .title b{font-size:14px}
+    .title span{font-size:12px; color:var(--muted)}
+    details summary{
+      list-style:none; cursor:pointer;
+      padding:12px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    details summary::-webkit-details-marker{display:none}
+    .badge{
+      font-size:12px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--line); color:var(--muted);
+    }
+    .done{color:var(--ok); border-color:rgba(34,197,94,.35)}
+    .content{padding:0 12px 12px; display:grid; gap:10px}
+    .ex{
+      border:1px solid rgba(33,48,68,.7);
+      background:rgba(11,15,20,.35);
+      border-radius:14px; padding:10px;
+      display:grid; gap:10px;
+    }
+    .ex-top{
+      display:grid;
+      grid-template-columns:110px 1fr;
+      gap:10px;
+      align-items:start;
+    }
+    .ex-img{
+      width:110px; height:80px; border-radius:12px;
+      border:1px solid rgba(33,48,68,.8);
+      background:rgba(17,24,38,.5);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden;
+      color:var(--muted); font-size:12px;
+    }
+    .ex-img img{width:100%; height:100%; object-fit:cover; display:block}
+    .ex-meta b{font-size:13px}
+    table{width:100%; border-collapse:collapse; font-size:12px}
+    th,td{border-bottom:1px solid rgba(33,48,68,.5); padding:8px 6px; text-align:left}
+    th{color:var(--muted); font-weight:600}
+    .w,.reps{
+      background:transparent; color:var(--text);
+      border:1px solid rgba(33,48,68,.9); border-radius:10px;
+      padding:6px 8px; font-size:12px;
+    }
+    .w{width:92px}
+    .reps{width:66px}
+    .chk{transform:scale(1.15)}
+    textarea{
+      width:100%;
+      background:rgba(11,15,20,.35); color:var(--text);
+      border:1px solid rgba(33,48,68,.9);
+      border-radius:12px; padding:10px;
+      min-height:64px; resize:vertical;
+      font-size:12px;
+    }
+    .muted{color:var(--muted); font-size:12px}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 id="title">Treino do Bro ✅</h1>
+        <div class="sub">Salva no navegador • Check por série • Campo de peso • Com fotos (pasta images)</div>
+      </div>
+      <div class="row">
+        <div class="pill">
+          <span>Data:</span>
+          <input id="date" type="date" />
+        </div>
+
+        <div class="pill">
+          <span>Treino:</span>
+          <select id="workoutSelect"></select>
+        </div>
+
+        <button id="markAll">Marcar tudo</button>
+        <button id="clearDay">Limpar checks</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid" id="app"></div>
+</main>
+
+<script>
+  // ========= TREINOS =========
+  const WORKOUTS = [
+    {
+      id: "peito",
+      nome: "Peito — Segunda-feira",
+      dica: "Supino reto + inclinado (halter) + declinado (máquina).",
+      exercicios: [
+        { id:"supino_reto", nome:"Supino reto", img:"images/supino_reto.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"supino_inclinado_halter", nome:"Supino inclinado com halter", img:"images/supino_inclinado.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"supino_declinado_maquina", nome:"Supino declinado na máquina", img:"images/supino_declinado.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+      ]
+    },
+    {
+      id: "costas",
+      nome: "Costas — Terça-feira",
+      dica: "Puxada vertical + remadas + finalização posterior.",
+      exercicios: [
+        { id:"costas_puxada_aberta", nome:"Puxador frente na polia (pegada aberta)", img:"images/costas_puxada_aberta.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"costas_remada_maquina", nome:"Remada máquina", img:"images/costas_remada_maquina.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"costas_remada_triangulo", nome:"Remada baixa com puxador triângulo", img:"images/costas_remada_triangulo.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"costas_peckdeck_invertido", nome:"Peck deck invertido", img:"images/costas_peckdeck_invertido.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+      ]
+    },
+    {
+      id: "ombro",
+      nome: "Ombro — Quarta-feira",
+      dica: "Desenvolvimento + lateral + posterior (inclinada).",
+      exercicios: [
+        { id:"ombro_desenvolvimento_halteres", nome:"Desenvolvimento com halteres sentado", img:"images/ombro_desenvolvimento_halteres.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"ombro_elevacao_lateral_halteres", nome:"Elevação lateral com halteres", img:"images/ombro_elevacao_lateral_halteres.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"ombro_elevacao_lateral_inclinada", nome:"Elevação lateral inclinada", img:"images/ombro_elevacao_lateral_inclinada.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+      ]
+    },
+    {
+      id: "perna",
+      nome: "Perna — Quinta-feira",
+      dica: "Hack + extensora + flexora + panturrilha.",
+      exercicios: [
+        { id:"perna_hack_machine", nome:"Agachamento com Hack machine", img:"images/perna_hack_machine.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"perna_cadeira_extensora", nome:"Cadeira extensora", img:"images/perna_cadeira_extensora.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"perna_cadeira_flexora", nome:"Cadeira flexora", img:"images/perna_cadeira_flexora.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"perna_panturrilha", nome:"Panturrilha (no leg press)", img:"images/perna_panturrilha.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+      ]
+    },
+    {
+      id: "biceps",
+      nome: "Bicíps — Sexta-feira",
+      dica: "Alternada + martelo + scott na polia (bem completo).",
+      exercicios: [
+        { id:"biceps_rosca_alternada", nome:"Rosca alternada", img:"images/biceps_rosca_alternada.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"biceps_rosca_martelo", nome:"Rosca martelo", img:"images/biceps_rosca_martelo.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"biceps_rosca_scott_polia", nome:"Rosca Scott na polia", img:"images/biceps_rosca_scott_polia.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+      ]
+    },
+    {
+      id: "triceps",
+      nome: "Tríceps — Sábado",
+      dica: "Corda + polia alta + francês (bem completo).",
+      exercicios: [
+        { id:"triceps_pulley_corda", nome:"Tríceps pulley corda", img:"images/triceps_pulley_corda.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"triceps_polia_alta", nome:"Tríceps polia alta", img:"images/triceps_polia_alta.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+        { id:"triceps_frances_halter", nome:"Tríceps francês com halter", img:"images/triceps_frances_halter.jpg",
+          sets: [{reps:12},{reps:12},{reps:12}] },
+      ]
+    }
+  ];
+
+  const $ = (sel) => document.querySelector(sel);
+  const app = $("#app");
+  const dateInput = $("#date");
+  const workoutSelect = $("#workoutSelect");
+  const title = $("#title");
+
+  function todayISO(){
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - off*60000);
+    return local.toISOString().slice(0,10);
+  }
+
+  function weekdayWorkoutId(dateStr){
+    // JS: 0=Dom,1=Seg,2=Ter,3=Qua,4=Qui,5=Sex,6=Sáb
+    const d = new Date(dateStr + "T00:00:00");
+    const day = d.getDay();
+    if(day === 1) return "peito";
+    if(day === 2) return "costas";
+    if(day === 3) return "ombro";
+    if(day === 4) return "perna";
+    if(day === 5) return "biceps";
+    if(day === 6) return "triceps";
+    return "peito"; // domingo: deixa como peito (ou você pode ignorar)
+  }
+
+  function keyFor(dateStr, workoutId){ return `brotreino:${workoutId}:${dateStr}`; }
+
+  function loadState(dateStr, workoutId){
+    try{
+      return JSON.parse(localStorage.getItem(keyFor(dateStr, workoutId))) || { weights:{}, checks:{}, notes:{} };
+    }catch(e){
+      return { weights:{}, checks:{}, notes:{} };
+    }
+  }
+  function saveState(dateStr, workoutId, state){
+    localStorage.setItem(keyFor(dateStr, workoutId), JSON.stringify(state));
+  }
+
+  function exSetKey(wId, exId, setIdx){ return `${wId}__${exId}__${setIdx}`; }
+  function exNoteKey(wId, exId){ return `${wId}__${exId}__note`; }
+
+  function computeWorkoutDone(workout, state){
+    let total=0, done=0;
+    workout.exercicios.forEach(ex=>{
+      ex.sets.forEach((_,i)=>{
+        total++;
+        const k = exSetKey(workout.id, ex.id, i);
+        if(state.checks[k]) done++;
+      });
+    });
+    return {total, done, all: total>0 && done===total};
+  }
+
+  function currentWorkout(){
+    const id = workoutSelect.value;
+    return WORKOUTS.find(w => w.id === id) || WORKOUTS[0];
+  }
+
+  function render(){
+    const dateStr = dateInput.value;
+    const workout = currentWorkout();
+    const state = loadState(dateStr, workout.id);
+
+    title.textContent = `Treino do Bro — ${workout.nome} ✅`;
+    app.innerHTML = "";
+
+    const status = computeWorkoutDone(workout, state);
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const head = document.createElement("div");
+    head.className = "cardhead";
+    head.innerHTML = `
+      <div class="title">
+        <b>${workout.nome}</b>
+        <span>${workout.dica || ""}</span>
+      </div>
+      <span class="badge ${status.all ? "done":""}">${status.done}/${status.total} séries</span>
+    `;
+    card.appendChild(head);
+
+    const details = document.createElement("details");
+    details.open = true;
+
+    const summary = document.createElement("summary");
+    summary.innerHTML = `
+      <div class="muted">Abrir / editar pesos / marcar séries</div>
+      <div class="muted">▼</div>
+    `;
+    details.appendChild(summary);
+
+    const content = document.createElement("div");
+    content.className = "content";
+
+    workout.exercicios.forEach(ex=>{
+      const exBox = document.createElement("div");
+      exBox.className = "ex";
+
+      const imgHtml = ex.img
+        ? `<img src="${ex.img}" alt="${ex.nome}" onerror="this.remove(); this.parentElement.textContent='Sem foto';" />`
+        : `Sem foto`;
+
+      exBox.innerHTML = `
+        <div class="ex-top">
+          <div class="ex-img">${imgHtml}</div>
+          <div class="ex-meta">
+            <b>${ex.nome}</b>
+            <div class="muted">${ex.sets.length}×${ex.sets[0]?.reps ?? 12} (ajuste se quiser)</div>
+          </div>
+        </div>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>Série</th>
+                <th>Reps</th>
+                <th>Peso (kg)</th>
+                <th>Feito</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ex.sets.map((s, i)=>{
+                const k = exSetKey(workout.id, ex.id, i);
+                const wKey = `${k}__w`;
+                const rKey = `${k}__r`;
+                const weightVal = state.weights[wKey] ?? "";
+                const repsVal = state.weights[rKey] ?? (s.reps ?? 12);
+                const checked = state.checks[k] ? "checked" : "";
+                return `
+                  <tr>
+                    <td>${i+1}</td>
+                    <td><input class="reps" inputmode="numeric" pattern="[0-9]*" data-type="reps" data-key="${rKey}" value="${repsVal}"></td>
+                    <td><input class="w" inputmode="decimal" data-type="weight" data-key="${wKey}" placeholder="ex: 20" value="${weightVal}"></td>
+                    <td><input class="chk" type="checkbox" data-type="check" data-key="${k}" ${checked}></td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="muted">Observações</div>
+          <textarea data-type="note" data-key="${exNoteKey(workout.id, ex.id)}" placeholder="Ex: execução boa, ombro ok, etc.">${state.notes[exNoteKey(workout.id, ex.id)] ?? ""}</textarea>
+        </div>
+      `;
+
+      content.appendChild(exBox);
+    });
+
+    details.appendChild(content);
+    card.appendChild(details);
+    app.appendChild(card);
+
+    // listeners
+    app.querySelectorAll("[data-type='weight'],[data-type='reps'],[data-type='check'],[data-type='note']").forEach(el=>{
+      const handler = () => {
+        const st = loadState(dateStr, workout.id);
+        const k = el.dataset.key;
+        const t = el.dataset.type;
+        if(t === "check") st.checks[k] = el.checked;
+        else if(t === "note") st.notes[k] = el.value;
+        else st.weights[k] = el.value;
+        saveState(dateStr, workout.id, st);
+        updateBadge();
+      };
+      el.addEventListener("input", handler);
+      if(el.dataset.type === "check") el.addEventListener("change", handler);
+    });
+
+    updateBadge();
+  }
+
+  function updateBadge(){
+    const dateStr = dateInput.value;
+    const workout = currentWorkout();
+    const state = loadState(dateStr, workout.id);
+    const status = computeWorkoutDone(workout, state);
+    const badge = app.querySelector(".badge");
+    if(!badge) return;
+    badge.textContent = `${status.done}/${status.total} séries`;
+    badge.classList.toggle("done", status.all);
+  }
+
+  function markAll(value){
+    const dateStr = dateInput.value;
+    const workout = currentWorkout();
+    const st = loadState(dateStr, workout.id);
+    workout.exercicios.forEach(ex=>{
+      ex.sets.forEach((_,i)=>{
+        const k = exSetKey(workout.id, ex.id, i);
+        st.checks[k] = value;
+      });
+    });
+    saveState(dateStr, workout.id, st);
+    render();
+  }
+
+  $("#markAll").addEventListener("click", ()=> markAll(true));
+  $("#clearDay").addEventListener("click", ()=> markAll(false));
+
+  // init select
+  function fillSelect(){
+    workoutSelect.innerHTML = "";
+    WORKOUTS.forEach(w=>{
+      const opt = document.createElement("option");
+      opt.value = w.id;
+      opt.textContent = w.nome;
+      workoutSelect.appendChild(opt);
+    });
+  }
+
+  dateInput.value = todayISO();
+  fillSelect();
+  workoutSelect.value = weekdayWorkoutId(dateInput.value);
+
+  dateInput.addEventListener("change", ()=>{
+    workoutSelect.value = weekdayWorkoutId(dateInput.value);
+    render();
+  });
+  workoutSelect.addEventListener("change", render);
+
+  render();
+</script>
+</body>
+</html>
